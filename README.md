@@ -46,6 +46,31 @@ Services have a defined lifecycle:
 - `Start()`: Called after all modules are loaded and the client is ready.
 - `Clean()`: Called during graceful shutdown.
 
+### 5. Data Flow
+How an interaction travels through the system:
+
+```mermaid
+sequenceDiagram
+    participant D as Discord Gateway
+    participant C as BotClient
+    participant E as InteractionCreateEvent
+    participant H as Handler (Command/Component)
+    participant S as Service
+
+    D->>C: Interaction Created
+    C->>E: 'interactionCreate'
+    E->>H: Match & Execute
+    H->>S: Call Business Logic
+    S-->>H: Result
+    H-->>D: Reply to User
+```
+
+### 6. Error Handling Strategy
+We implement a **Fail-Safe** architecture:
+- **Global Catch**: The `InteractionCreateEvent` wraps all command and component executions in a `try/catch` block.
+- **User Feedback**: If a command crashes, the user receives a generic ephemeral error message, preventing silence/timeout.
+- **Logging**: The full error stack is logged for debugging, but the bot process **stays alive**.
+
 ---
 
 ## 📁 Project Structure

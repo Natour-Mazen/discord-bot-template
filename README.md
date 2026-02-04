@@ -1,189 +1,126 @@
 # Discord Bot Template
 
-Un template générique et extensible pour créer des bots Discord avec TypeScript.
+A generic and extensible template for creating Discord bots with TypeScript.
 
-## 🚀 Démarrage Rapide
+## 🚀 Quick Start
 
 ```bash
-# Installer les dépendances
+# Install dependencies
 pnpm install
 
-# Copier et configurer l'environnement
+# Copy and configure environment
 cp .env.example .env
-# Éditer .env avec votre token Discord
+# Edit .env with your Discord token
 
-# Lancer en développement
+# Run in development
 pnpm dev
 
-# Build et production
+# Build and production
 pnpm prod
 ```
 
-## 📁 Structure
+## 📁 Architecture
 
 ```
 src/
-├── index.ts              # Point d'entrée
+├── index.ts              # Entry point
 ├── core/
-│   └── BotClient.ts      # Client Discord principal
+│   └── BotClient.ts      # Main Discord Client
 ├── commands/             # Slash commands (auto-loaded)
-│   ├── BaseCommand.ts    # Classe abstraite
+│   ├── BaseCommand.ts    # Abstract base class
 │   └── examples/
 │       └── PingCommand.ts
-├── events/               # Événements Discord (auto-loaded)
+├── events/               # Discord events (auto-loaded)
 │   ├── BaseEvent.ts
 │   ├── ClientReadyEvent.ts
 │   └── InteractionCreateEvent.ts
-├── components/           # Boutons, Selects, Modals (auto-loaded)
+├── components/           # Buttons, Selects, Modals (auto-loaded)
 │   └── BaseComponent.ts
-├── services/             # Services long-running (auto-loaded)
+├── services/             # Long-running services (auto-loaded)
 │   └── BaseService.ts
-├── database/             # TypeORM + SQLite (optionnel)
+├── database/             # TypeORM + SQLite (optional)
 │   ├── dataSource.ts
 │   ├── entities/
 │   └── repositories/
 └── lib/
-    ├── loaders/          # Auto-chargement des modules
-    └── logger/           # Système de logging
+    ├── loaders/          # Module auto-loading
+    └── logger/           # Logging system
 ```
+
+### Core Concepts
+
+- **Commands**: Slash commands are automatically loaded from `src/commands`. They extend `BaseCommand`.
+- **Events**: Event listeners are automatically loaded from `src/events`. They extend `BaseEvent`.
+- **Components**: Interactive components (buttons, modals, selects) are handled in `src/components`.
+- **Services**: Business logic should be placed in `src/services`. These are singletons initialized at startup.
+- **Loaders**: The `src/lib/loaders` directory contains logic for dynamically loading modules.
 
 ## 🛠️ Scaffolding CLI
 
-Le template inclut un CLI de scaffolding pour générer rapidement des modules:
+The template includes a powerful scaffolding CLI to quickly generate modules. This is the **recommended** way to add new features.
 
 ```bash
-# Voir l'aide
+# View help
 pnpm scaffold help
 
-# Créer une commande
+# Create a command
+# Usage: pnpm scaffold command <name> [--dir <folder>] [--description "<desc>"]
 pnpm scaffold command hello --dir custom --description "Say hello"
 
-# Créer un événement
+# Create a command with subcommands
+# Usage: pnpm scaffold subcommand-command <name> -subcommand <sub1> -subcommand <sub2> ...
+pnpm scaffold subcommand-command user -subcommand ban -subcommand kick --dir moderation
+
+# Create an event listener
+# Usage: pnpm scaffold event <eventName> [--dir <folder>]
 pnpm scaffold event guildMemberAdd --dir custom
 
-# Créer un composant (button, modal, select)
+# Create a component (button, modal, select)
+# Usage: pnpm scaffold component <type> <customId>
 pnpm scaffold component button feedback
 pnpm scaffold component modal feedback_form
 pnpm scaffold component select topic --select-type string
 
-# Créer un service
+# Create a service
+# Usage: pnpm scaffold service <name>
 pnpm scaffold service cacheRefresher --description "Cache management"
 
-# Créer une commande avec subcommands
-pnpm scaffold subcommand-command user -subcommand ban -subcommand kick --dir moderation
-
-# Créer un loader custom (avec base class + patching BotClient)
-pnpm scaffold loader message
-
-# Créer un repository depuis une entité existante
+# Create a repository from an existing entity
+# Usage: pnpm scaffold repository <EntityName>
 pnpm scaffold repository User
 
-# Créer une nouvelle action scaffold
+# Create a custom loader
+# Generates collection + base class + loader file + client patch
+pnpm scaffold loader message
+
+# Create a new scaffold action
+# useful for extending the CLI itself
 pnpm scaffold scaffold-action migration
 ```
 
-## ➕ Ajouter une Commande (Manuel)
+## 🗄️ Database
 
-Créer `src/commands/HelloCommand.ts`:
+The template uses TypeORM with SQLite.
+Use the `repository` scaffold action to generate repositories for your entities.
 
-```typescript
-import { BaseCommand } from './BaseCommand.js';
-import type { BotClient } from '../core/BotClient.js';
-import { ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
+**To disable the database:** Comment out `await InitDataSource();` in `src/index.ts`.
 
-export default class HelloCommand extends BaseCommand {
-  constructor(client: BotClient) {
-    super(
-      client,
-      new SlashCommandBuilder()
-        .setName('hello')
-        .setDescription('Says hello!')
-    );
-  }
+## 🔧 Environment Variables
 
-  public async Execute(interaction: ChatInputCommandInteraction): Promise<void> {
-    await interaction.reply(`Hello, ${interaction.user.username}!`);
-  }
-}
-```
-
-## ➕ Ajouter un Événement
-
-Créer `src/events/GuildMemberAddEvent.ts`:
-
-```typescript
-import { BaseEvent } from './BaseEvent.js';
-import { BotClient } from '../core/BotClient.js';
-import type { GuildMember } from 'discord.js';
-
-export default class GuildMemberAddEvent extends BaseEvent {
-  constructor(client: BotClient) {
-    super(client, 'guildMemberAdd');
-  }
-
-  public async Execute(member: GuildMember): Promise<void> {
-    this.logger.log(`New member joined: ${member.user.tag}`);
-  }
-}
-```
-
-## ➕ Ajouter un Service
-
-Créer `src/services/MySchedulerService.ts`:
-
-```typescript
-import { BaseService } from './BaseService.js';
-import { BotClient } from '../core/BotClient.js';
-
-export default class MySchedulerService extends BaseService {
-  constructor(client: BotClient) {
-    super(client, 'MyScheduler');
-  }
-
-  public async Start(): Promise<void> {
-    await super.Start();
-    this.logger.log('Scheduler service started');
-    // Démarrer vos timers, cron jobs, etc.
-  }
-}
-```
-
-## 🗄️ Base de Données
-
-Le template inclut TypeORM avec SQLite. Pour utiliser:
-
-1. Créer une entité dans `src/database/entities/`
-2. Créer un repository dans `src/database/repositories/`
-3. La base est auto-initialisée au démarrage
-
-**Pour désactiver la database:** Commenter `await InitDataSource();` dans `src/index.ts`.
-
-## 📝 Fichiers Ignore
-
-Chaque dossier peut avoir un fichier `.xxxignore` pour exclure des fichiers du chargement:
-- `.commandignore` - exclure des commandes
-- `.eventignore` - exclure des événements
-- `.componentignore` - exclure des composants
-- `.serviceignore` - exclure des services
-
-Format: un nom de fichier par ligne, `#` pour les commentaires.
-
-## 🔧 Variables d'Environnement
-
-| Variable | Description | Requis |
+| Variable | Description | Required |
 |----------|-------------|--------|
-| `DISCORD_BOT_TOKEN_ACCESS` | Token du bot Discord | ✅ |
-| `DISCORD_BOT_GUILD_ID(S)` | ID(s) de guild pour enregistrement rapide | ⚠️ Recommandé |
-| `NODE_ENV` | `DEVELOPMENT` ou `PRODUCTION` | ❌ |
-| `LOG_LEVELS` | Niveaux de log activés | ❌ |
-| `DATABASE_PATH` | Chemin du fichier SQLite | ❌ |
+| `DISCORD_BOT_TOKEN_ACCESS` | Discord Bot Token | ✅ |
+| `DISCORD_BOT_GUILD_ID(S)` | Guild ID(s) for fast registration | ⚠️ Recommended |
+| `NODE_ENV` | `DEVELOPMENT` or `PRODUCTION` | ❌ |
+| `LOG_LEVELS` | Enabled log levels | ❌ |
+| `DATABASE_PATH` | Path to SQLite file | ❌ |
 
 ## 📜 Scripts
 
-- `pnpm dev` - Développement avec hot-reload
-- `pnpm build` - Compiler TypeScript
-- `pnpm start` - Lancer le build
+- `pnpm dev` - Development with hot-reload
+- `pnpm build` - Compile TypeScript
+- `pnpm start` - Run the built code
 - `pnpm prod` - Build + Start
-- `pnpm lint` - Vérifier le code
-- `pnpm format` - Formater le code
-- `pnpm scaffold` - Générer des modules (command, event, component, service)
+- `pnpm lint` - Check code
+- `pnpm format` - Format code
+- `pnpm scaffold` - Generate modules

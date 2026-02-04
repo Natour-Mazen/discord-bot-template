@@ -1,0 +1,2 @@
+# Ignore base class file (not a component)
+BaseComponent.ts

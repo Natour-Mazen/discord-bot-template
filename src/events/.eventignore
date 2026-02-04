@@ -1,0 +1,2 @@
+# Ignore base class file (not an event)
+BaseEvent.ts

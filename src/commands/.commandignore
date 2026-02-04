@@ -1,0 +1,5 @@
+# Ignore base class file (not a command)
+BaseCommand.ts
+
+# Ignore examples directory during production
+# examples/

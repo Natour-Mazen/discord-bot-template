@@ -41,20 +41,23 @@ export class BotClient extends Client {
 
     public async Start(): Promise<void> {
         await this.LoadModules();
-        this.login(process.env.DISCORD_BOT_TOKEN_ACCESS).then(async () => {
-            // Iterate through events and bind them
-            for (const event of this.events.values()) {
-                this.on(event.name, (...args) => event.Execute(...args));
+
+        // 1. D'ABORD on attache les événements (avant le login pour éviter les race conditions)
+        for (const event of this.events.values()) {
+            this.on(event.name, (...args) => event.Execute(...args));
+        }
+
+        // 2. ENSUITE on lance les services (s'ils n'ont pas besoin du client ready)
+        for (const service of this.services.values()) {
+            try {
+                await service.Start();
+            } catch (e) {
+                this.logger.error(`Service start failed: ${service.name}`, e as unknown);
             }
-            // Start services (after all modules loaded so they can depend on commands/events/components)
-            for (const service of this.services.values()) {
-                try {
-                    await service.Start();
-                } catch (e) {
-                    this.logger.error(`Service start failed: ${service.name}`, e as unknown);
-                }
-            }
-        });
+        }
+
+        // 3. ENFIN on se connecte
+        await this.login(process.env.DISCORD_BOT_TOKEN_ACCESS);
     }
 
     private async LoadModules(): Promise<void> {

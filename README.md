@@ -47,7 +47,42 @@ src/
     └── logger/           # Système de logging
 ```
 
-## ➕ Ajouter une Commande
+## 🛠️ Scaffolding CLI
+
+Le template inclut un CLI de scaffolding pour générer rapidement des modules:
+
+```bash
+# Voir l'aide
+pnpm scaffold help
+
+# Créer une commande
+pnpm scaffold command hello --dir custom --description "Say hello"
+
+# Créer un événement
+pnpm scaffold event guildMemberAdd --dir custom
+
+# Créer un composant (button, modal, select)
+pnpm scaffold component button feedback
+pnpm scaffold component modal feedback_form
+pnpm scaffold component select topic --select-type string
+
+# Créer un service
+pnpm scaffold service cacheRefresher --description "Cache management"
+
+# Créer une commande avec subcommands
+pnpm scaffold subcommand-command user -subcommand ban -subcommand kick --dir moderation
+
+# Créer un loader custom (avec base class + patching BotClient)
+pnpm scaffold loader message
+
+# Créer un repository depuis une entité existante
+pnpm scaffold repository User
+
+# Créer une nouvelle action scaffold
+pnpm scaffold scaffold-action migration
+```
+
+## ➕ Ajouter une Commande (Manuel)
 
 Créer `src/commands/HelloCommand.ts`:
 
@@ -151,3 +186,4 @@ Format: un nom de fichier par ligne, `#` pour les commentaires.
 - `pnpm prod` - Build + Start
 - `pnpm lint` - Vérifier le code
 - `pnpm format` - Formater le code
+- `pnpm scaffold` - Générer des modules (command, event, component, service)

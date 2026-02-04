@@ -1,0 +1,47 @@
+{
+    "name": "discord-bot-template",
+    "private": true,
+    "version": "1.0.0",
+    "main": "dist/index.js",
+    "type": "module",
+    "scripts": {
+        "build": "tsc",
+        "start": "node dist/index.js",
+        "dev": "tsx watch src/index.ts",
+        "prod": "npm run build && npm run start",
+        "lint": "eslint \"src/**/*.{ts,tsx}\"",
+        "lint:fix": "eslint --fix \"src/**/*.{ts,tsx}\"",
+        "format": "prettier --write \"{src,tests,*.{js,ts,tsx,cjs,mjs,cts,mts}}\"",
+        "format:check": "prettier --check \"{src,tests,*.{js,ts,tsx,cjs,mjs,cts,mts}}\""
+    },
+    "keywords": [
+        "discord",
+        "bot",
+        "template"
+    ],
+    "author": "",
+    "license": "ISC",
+    "description": "Generic Discord Bot Template",
+    "dependencies": {
+        "@discordjs/rest": "^2.6.0",
+        "better-sqlite3": "^12.4.1",
+        "discord-api-types": "^0.38.26",
+        "discord.js": "^14.25.0",
+        "dotenv": "^17.2.1",
+        "luxon": "^3.7.2",
+        "reflect-metadata": "^0.2.2",
+        "typeorm": "^0.3.20"
+    },
+    "devDependencies": {
+        "@types/better-sqlite3": "^7.6.13",
+        "@types/luxon": "^3.7.1",
+        "@types/node": "^24.5.1",
+        "@typescript-eslint/eslint-plugin": "^8.1.0",
+        "@typescript-eslint/parser": "^8.1.0",
+        "eslint": "^8.57.0",
+        "eslint-config-prettier": "^9.1.0",
+        "prettier": "^3.6.2",
+        "tsx": "^4.19.0",
+        "typescript": "^5.9.2"
+    }
+}

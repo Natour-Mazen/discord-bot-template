@@ -19,7 +19,36 @@ pnpm dev
 pnpm prod
 ```
 
-## 📁 Architecture
+## 🏗️ Philosophy & Architecture
+
+This template is designed with **scalability**, **modularity**, and **separation of concerns** in mind.
+
+### 1. Modular & Auto-loaded
+The core principle is **convention over configuration**.
+- **Commands**, **Events**, **Components**, and **Services** are automatically discovered and loaded from their respective directories.
+- You don't need to manually register every new file in `main.ts`. Just create the file, and the bot knows what to do.
+
+### 2. Separation of Concerns (SoC)
+We strictly separate the different responsibilities of the application:
+- **Commands (`src/commands`)**: Handle user input and UI (Discord interaction). They should contain *minimal* business logic and delegate to Services.
+- **Services (`src/services`)**: Contain the **business logic**. They are long-lived singletons that can hold state, run background tasks (cron), or manage external APIs.
+- **Repositories (`src/database/repositories`)**: Handle direct database access. Services use Repositories to fetch data.
+- **Events (`src/events`)**: React to Discord events (like a user joining).
+
+### 3. Dependency Injection
+The `BotClient` instance is the central dependency container.
+- It is passed to every Command, Event, Service, and Component.
+- This allows easy access to other services or the database from anywhere in the application.
+
+### 4. Lifecycle Management
+Services have a defined lifecycle:
+- `OnLoad()`: Called when the service is instantiated.
+- `Start()`: Called after all modules are loaded and the client is ready.
+- `Clean()`: Called during graceful shutdown.
+
+---
+
+## 📁 Project Structure
 
 ```
 src/

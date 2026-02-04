@@ -65,6 +65,26 @@ sequenceDiagram
     H-->>D: Reply to User
 ```
 
+### 5.1. Component Interaction Flow
+Typical flow where a Command triggers a Component (e.g., a button):
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant Cmd as Command
+    participant D as Discord GW
+    participant E as Event
+    participant Comp as Component Handler
+
+    U->>Cmd: /command
+    Cmd-->>D: Reply with Button (customId="click_me")
+    D-->>U: Show Button
+    U->>D: Click Button
+    D->>E: interactionCreate
+    E->>Comp: Find Component by customId
+    Comp-->>U: Update Message / Reply
+```
+
 ### 6. Error Handling Strategy
 We implement a **Fail-Safe** architecture:
 - **Global Catch**: The `InteractionCreateEvent` wraps all command and component executions in a `try/catch` block.
